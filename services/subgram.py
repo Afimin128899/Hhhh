@@ -5,6 +5,7 @@ from config import SUBGRAM_API_KEY
 
 SUBGRAM_URL = "https://api.subgram.org/get-sponsors"
 
+
 async def get_sponsors(user: types.User, chat_id: int) -> dict | None:
     payload = {
         "user_id": user.id,
@@ -16,26 +17,36 @@ async def get_sponsors(user: types.User, chat_id: int) -> dict | None:
         "get_links": 1,
         "max_sponsors": 5,
     }
-    headers = {"Auth": SUBGRAM_API_KEY, "Content-Type": "application/json"}
+
+    headers = {
+        "Auth": SUBGRAM_API_KEY,
+        "Content-Type": "application/json"
+    }
+
     try:
         async with aiohttp.ClientSession() as session:
-            async with session.post(SUBGRAM_URL, json=payload, headers=headers, timeout=10) as r:
-                return await r.json()
+            async with session.post(
+                SUBGRAM_URL,
+                json=payload,
+                headers=headers,
+                timeout=10
+            ) as response:
+                return await response.json()
     except Exception as e:
         logging.error(f"SubGram API error: {e}")
         return None
 
+
 def sponsors_text(sponsors: list[dict]) -> str:
     text = (
-        "🔔 <b>Перед продолжением подпишитесь на каналы</b>
-
-"
-        "Это обязательное условие для доступа к заданиям и заработку ⭐
-
-"
+        "🔔 <b>Перед продолжением подпишитесь на каналы</b>\n\n"
+        "Это обязательное условие для доступа к заданиям и заработку ⭐\n\n"
     )
-    for i, s in enumerate(sponsors, 1):
-        text += f"{i}. {s.get('title','Канал')}
-"
+
+    for i, sponsor in enumerate(sponsors, start=1):
+        title = sponsor.get("title", "Канал")
+        text += f"{i}. {title}\n"
+
     text += "\nПосле подписки нажмите «🔄 Проверить задания / подписку»."
     return text
+    
